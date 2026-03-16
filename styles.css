@@ -1,0 +1,1593 @@
+@font-face {
+  font-family: "hotel";
+  src:
+    url("assets/AtlanticCruise.woff2") format("woff2"),
+    url("assets/AtlanticCruise.woff") format("woff");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  cursor: none !important;
+}
+
+body {
+  margin: 0;
+  font-family: "hotel", sans-serif;
+}
+
+/* ============================================
+   NAV
+   ============================================ */
+.nav {
+  width: 100%;
+  height: 82px;
+  background-color: black;
+  z-index: 2147483646; /* one below max so overlays can sit above everything */
+  position: fixed;
+  left: 0;
+  cursor: default !important;
+
+  h1 {
+    margin: 0;
+    padding: 0;
+    font-weight: 100;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    color: #d7b663;
+  }
+}
+
+.nav * {
+  cursor: default !important;
+}
+
+.nav button {
+  cursor: pointer !important;
+}
+
+.top-nav {
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 32px;
+  -webkit-box-shadow: 0px 16px 32px -2px #00000073;
+  box-shadow: 0px 16px 32px -2px #00000056;
+
+  h1 {
+    font-size: 1.2rem;
+    justify-self: center;
+  }
+
+  button:first-child { justify-self: start; }
+  button:last-child  { justify-self: end; }
+}
+
+.bottom-nav {
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  h1 {
+    font-size: 0.8rem;
+    letter-spacing: 4px;
+    opacity: 0.5;
+  }
+}
+
+button {
+  background: transparent;
+  border: none;
+  font-family: "hotel", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 100;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  color: rgb(215, 182, 99);
+  cursor: pointer !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease;
+  padding: 8px 0;
+}
+
+button:hover {
+  color: white;
+}
+
+/* ============================================
+   ZOOM ROOT
+   ============================================ */
+#zoom-root {
+  position: fixed;
+  inset: 0;
+  /* will-change applied dynamically in JS only during zoom transitions for door opening/closing */
+}
+
+/* ============================================
+   ROOM WRAPPER
+   ============================================ */
+.room-wrapper {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  background-color: rgb(0, 0, 0);
+}
+
+/* ============================================
+   CANVAS LIGHT SYSTEM
+   ============================================ */
+#light-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9998;
+  mix-blend-mode: hard-light;
+}
+
+/* ============================================
+   CURSOR ORB
+   ============================================ */
+#cursor-orb {
+  position: fixed;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+  z-index: 99999999;
+  opacity: 0;
+  left: -9999px;
+  top: -9999px;
+  transform: translate(-50%, -50%);
+  filter: blur(6px);
+  mix-blend-mode: luminosity;
+  border-radius: 50%;
+  transition: opacity 0.18s ease;
+}
+
+#cursor-orb.active {
+  opacity: 1;
+}
+
+#cursor-orb.active.hidden {
+  opacity: 0;
+}
+
+/* ============================================
+   RESERVE OVERLAY + PANEL
+   — outside #zoom-root so scale() doesn't
+     affect their position
+   ============================================ */
+#reserve-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999999;
+  background: rgba(0, 0, 0, 0);
+  pointer-events: none;
+  transition: background 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.reserve-open #reserve-overlay {
+  background: rgba(0, 0, 0, 0.811);
+  pointer-events: auto;
+}
+
+#reserve-panel {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) translateY(40px);
+  z-index: 10000000;
+  width: min(560px, 90vw);
+  background: linear-gradient(
+    160deg,
+    rgba(18, 6, 4, 0.97) 0%,
+    rgba(30, 10, 8, 0.97) 100%
+  );
+  border: 1px solid rgba(203, 162, 113, 0.25);
+  border-bottom: none;
+  padding: 48px 52px 52px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body.reserve-open #reserve-panel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) translateY(0);
+}
+
+#reserve-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 52px;
+  right: 52px;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(203, 162, 113, 0.6) 30%,
+    rgba(203, 162, 113, 0.6) 70%,
+    transparent
+  );
+}
+
+.reserve-eyebrow {
+  font-family: "hotel", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(203, 162, 113, 0.55);
+  margin-bottom: 30px;
+  display: block;
+  text-align: center;
+}
+
+.reserve-title {
+  font-family: "hotel", sans-serif;
+  font-size: 3rem;
+  line-height: 1;
+  background-image: linear-gradient(
+    to right,
+    rgb(255, 234, 176) 0%,
+    #ecc3b5 53%,
+    rgb(221, 219, 160) 100%
+  );
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  margin-bottom: 36px;
+  display: block;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.reserve-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reserve-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.reserve-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reserve-field label {
+  font-family: "hotel", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(203, 162, 113, 0.5);
+  pointer-events: none;
+}
+
+.reserve-field select,
+.reserve-field input {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(203, 162, 113, 0.18);
+  border-radius: 2px;
+  height: 44px;
+  padding: 0 14px;
+  font-family: "hotel", sans-serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: rgba(236, 195, 181, 0.9);
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+  cursor: pointer !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.reserve-field select:focus,
+.reserve-field input:focus {
+  border-color: rgba(203, 162, 113, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.reserve-field select option {
+  background: #1a0804;
+  color: rgba(236, 195, 181, 0.9);
+}
+
+.reserve-divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(203, 162, 113, 0.15) 50%,
+    transparent
+  );
+  margin: 4px 0;
+}
+
+.reserve-submit {
+  width: 100%;
+  height: 52px;
+  margin-top: 8px;
+  background: linear-gradient(
+    to right,
+    rgba(203, 162, 113, 0.12),
+    rgba(203, 162, 113, 0.22),
+    rgba(203, 162, 113, 0.12)
+  ) !important;
+  border: 1px solid rgba(203, 162, 113, 0.35) !important;
+  border-radius: 2px !important;
+  font-size: 1rem !important;
+  letter-spacing: 5px;
+  color: rgba(236, 195, 181, 0.85) !important;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease !important;
+}
+
+.reserve-submit:hover {
+  background: linear-gradient(
+    to right,
+    rgba(203, 162, 113, 0.2),
+    rgba(203, 162, 113, 0.35),
+    rgba(203, 162, 113, 0.2)
+  ) !important;
+  color: white !important;
+}
+
+#reserve-overlay,
+#reserve-panel,
+#reserve-panel * {
+  cursor: default !important;
+}
+
+#reserve-panel button {
+  cursor: pointer !important;
+}
+
+#reserve-confirmation {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: 12px 0;
+  cursor: default !important;
+}
+
+.conf-eyebrow {
+  font-family: "hotel", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(203, 162, 113, 0.55);
+  margin: 0;
+}
+
+.conf-number {
+  font-family: "hotel", sans-serif;
+  font-size: 2.4rem;
+  letter-spacing: 8px;
+  background-image: linear-gradient(
+    to right,
+    rgb(255, 234, 176) 0%,
+    #ecc3b5 53%,
+    rgb(221, 219, 160) 100%
+  );
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  margin: 0;
+}
+
+.conf-message {
+  font-family: "hotel", sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 2px;
+  color: rgba(236, 195, 181, 0.85);
+  line-height: 1.7;
+  margin: 0;
+}
+
+.conf-sub {
+  font-family: "hotel", sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: rgba(203, 162, 113, 0.4);
+  line-height: 1.8;
+  margin: 0;
+}
+
+.conf-close-btn {
+  margin-top: 8px;
+  width: 100%;
+  height: 52px;
+  background: linear-gradient(
+    to right,
+    rgba(203, 162, 113, 0.12),
+    rgba(203, 162, 113, 0.22),
+    rgba(203, 162, 113, 0.12)
+  ) !important;
+  border: 1px solid rgba(203, 162, 113, 0.35) !important;
+  border-radius: 2px !important;
+  font-size: 13px !important;
+  letter-spacing: 5px;
+  color: rgba(236, 195, 181, 0.85) !important;
+  cursor: pointer !important;
+}
+
+.conf-close-btn:hover {
+  color: white !important;
+}
+
+/* ============================================
+   BACK WALL
+   ============================================ */
+.back-wall {
+  position: absolute;
+  width: 80%;
+  height: 70%;
+  background-image: url(assets/back-wall-bg.webp);
+  background-repeat: repeat;
+  background-size: 100% auto;
+  background-position: center;
+  background-color: rgb(171, 32, 32);
+  left: 50%;
+  top: 10%;
+  transform: translateX(-50%);
+  overflow: visible;
+  filter: brightness(0.5);
+}
+
+.back-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(0, 0, 0, 0) 50%,
+      rgba(0, 0, 0, 0.8) 100%
+    ),
+    url(assets/backwall-deco.webp);
+  background-size: contain;
+  background-blend-mode: multiply;
+  filter: brightness(0.6);
+}
+
+.back-wall::before {
+  content: "";
+  width: 100%;
+  z-index: 1;
+  background-image: url(assets/tapestry.webp);
+  background-size: cover;
+  position: absolute;
+  bottom: 32%;
+  left: 0;
+  filter: brightness(0.4);
+  height: 64%;
+}
+
+.ceiling {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-image: url(assets/ceiling.webp);
+  background-position: contain;
+  background-size: 100%;
+  clip-path: polygon(0% 0%, 100% 0%, 90% 10%, 10% 10%);
+  filter: brightness(0.2);
+}
+
+.wall-left {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background-color: black;
+  clip-path: polygon(0% 0%, 10% 10%, 10% 80%, 0% 90%);
+  border-bottom: 12px solid #000;
+}
+
+.wall-left::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 95%;
+  bottom: 15px;
+  left: 0;
+  background:
+    linear-gradient(to bottom, #16090bff 0%, #0000ff00 30%),
+    linear-gradient(to left, #0a0406ff 60%, rgb(21, 8, 8) 100%);
+  background-blend-mode: multiply;
+  clip-path: polygon(0% 0%, 10% 10%, 10% 80%, 0% 90%);
+  z-index: -1;
+}
+
+.wall-right {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 5px;
+  background-color: black;
+  clip-path: polygon(90% 10%, 100% 0%, 100% 90%, 90% 80%);
+  border-bottom: 12px solid #000;
+  border-style: inset;
+}
+
+.wall-right::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 95%;
+  bottom: 15px;
+  left: 5px;
+  background:
+    linear-gradient(to bottom, #16090bff 0%, #0000ff00 3%),
+    linear-gradient(to left, #0a0406ff 0%, #291515ff 100%);
+  background-blend-mode: multiply;
+  clip-path: polygon(90% 10%, 100% 0%, 100% 90%, 90% 80%);
+  z-index: -1;
+}
+
+.left-wall-deco {
+  position: absolute;
+  bottom: 11%;
+  left: 0;
+  width: 10.5%;
+  z-index: 999;
+  height: 31.6%;
+  filter: brightness(0.4);
+}
+
+.left-wall-deco-top {
+  position: absolute;
+  bottom: 11%;
+  left: 0;
+  width: 13.5%;
+  z-index: 99999;
+  height: 95%;
+  transform: scaleX(-1);
+  filter: brightness(0.4);
+}
+
+.right-wall-deco-top {
+  position: absolute;
+  bottom: 11%;
+  right: 0;
+  width: 13.5%;
+  z-index: 99999;
+  height: 95%;
+  filter: brightness(0.3);
+}
+
+/* ── FLOOR ── */
+.carpet {
+  position: absolute;
+  transform: perspective(1200px) rotateX(52deg) scale(0.8);
+  transform-origin: center bottom;
+  bottom: -350px;
+  filter: brightness(0.3);
+  width: 100%;
+  max-width: 100%;
+}
+
+.carpet img {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  display: block;
+  transform: rotate(90deg);
+}
+
+.floor {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  bottom: 0;
+  background-color: rgb(0, 0, 0);
+  left: 0;
+  clip-path: polygon(10% 80%, 90% 80%, 100% 90%, 100% 100%, 0% 100%, 0% 90%);
+  overflow: hidden;
+  z-index: -1;
+}
+
+.floor-texture {
+  position: absolute;
+  width: 300%;
+  height: 300%;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) perspective(900px) rotateX(55deg);
+  transform-origin: bottom center;
+  background-image: url("assets/floor.webp");
+  background-size: 950px auto;
+  background-repeat: repeat;
+  filter: brightness(0.14);
+}
+
+/* ── DOORS ── */
+.doors-container {
+  z-index: 9999999;
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  width: 100%;
+  height: 88%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6%;
+  padding: 0 4%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.scene {
+  position: relative;
+  flex: 1;
+  max-width: 18%;
+  aspect-ratio: 1 / 2;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  overflow: visible;
+}
+
+.frame-container {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  perspective: 1200px;
+  overflow: visible;
+}
+
+.room-background {
+  position: absolute;
+  inset: -4% -8% -7px -8%;
+  background-image: url(assets/door-room-bg.webp);
+  background-size: 105% auto;
+  background-position: top left;
+  background-repeat: no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 8%;
+  z-index: 0;
+  border-radius: 1px;
+  -webkit-box-shadow: 8px -4px 11px -5px #000000;
+  box-shadow: 8px -4px 11px -5px #000000;
+}
+
+.darker-room {
+  filter: brightness(0.9);
+}
+
+.room-text {
+  padding: 20%;
+  text-align: center;
+}
+
+.room-text h1 {
+  font-family: "hotel", sans-serif;
+  font-size: 2rem;
+  font-weight: 100;
+  text-transform: uppercase;
+  color: #e8e0c9;
+  text-align: center;
+  letter-spacing: 2px;
+  margin: 0;
+  animation: white-glow 2s ease-in-out infinite;
+}
+
+@keyframes white-glow {
+  0%, 100% {
+    color: #c8c178;
+    text-shadow:
+      0 0 4px #ffffff,
+      0 0 10px rgba(255, 255, 255, 0.6),
+      0 0 20px rgba(255, 255, 255, 0.3);
+    opacity: 1;
+  }
+  50% {
+    color: #f0f0f0;
+    text-shadow:
+      0 0 2px #ffffff,
+      0 0 8px rgba(255, 255, 255, 0.4),
+      0 0 16px rgba(255, 255, 255, 0.2);
+    opacity: 0.9;
+  }
+}
+
+.room-text span {
+  padding-top: 1rem;
+  font-family: "hotel", sans-serif;
+  font-size: 2rem;
+  font-weight: 100;
+  text-transform: uppercase;
+  color: hsl(0, 0%, 100%);
+  text-align: center;
+  letter-spacing: 2px;
+  margin: 0;
+  animation: gold-fire 2s ease-in-out infinite;
+  text-align: center;
+}
+
+@keyframes gold-fire {
+  0%, 100% {
+    color: #f5c842;
+    text-shadow:
+      0 0 4px #fff8c0,
+      0 0 8px #ffd700,
+      0 0 16px #ff8c00,
+      0 0 24px #ff4500;
+    opacity: 1;
+  }
+  33% {
+    color: #ffdd55;
+    text-shadow:
+      0 0 2px #ffffff,
+      0 0 6px #ffe066,
+      0 0 14px #ffa500,
+      0 0 28px #ff6000;
+    opacity: 0.88;
+  }
+  66% {
+    color: #ffb830;
+    text-shadow:
+      0 0 5px #fff0a0,
+      0 0 12px #ffcc00,
+      0 0 20px #ff7000,
+      0 0 32px #cc3300;
+    opacity: 0.95;
+  }
+}
+
+.door {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  transition: transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: transform;
+  z-index: 1;
+}
+
+.scene.open .door {
+  transform: rotateY(-95deg);
+}
+
+.face {
+  position: absolute;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.face.front,
+.face.back {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.door-1-front {
+  background-image: url("assets/door-2.webp") !important;
+  background-size: cover;
+  z-index: 9999 !important;
+  opacity: 1;
+  filter: brightness(0.4);
+}
+
+.door-2-front {
+  background-image: url("assets/door-2.webp") !important;
+  background-size: cover;
+  z-index: 9999 !important;
+  opacity: 1;
+  filter: brightness(0.6);
+}
+
+.door-4-front {
+  background-image: url("assets/door-4.webp") !important;
+  background-size: cover;
+  z-index: 9999 !important;
+  opacity: 1;
+  filter: brightness(0.6);
+}
+
+.face.front {
+  transform: translateZ(5px);
+  background-image: url("assets/door-4.webp");
+  background-size: cover;
+}
+
+.face.back {
+  transform: rotateY(180deg) translateZ(5px);
+  background-image: url("assets/backdoor.webp");
+  filter: brightness(0.2);
+}
+
+.face.right {
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 10px;
+  background: rgb(0, 0, 0);
+}
+
+.face.left {
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 10px;
+  background: rgb(0, 0, 0);
+  transform: rotateY(-90deg) translateZ(5px);
+}
+
+.face.bottom {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: #000000;
+}
+
+.handle {
+  position: absolute;
+  background-image: url(assets/doorhandle.webp);
+  background-size: cover;
+  width: 12%;
+  height: 14%;
+  right: 6%;
+  top: 50%;
+  transform: translateY(-50%) translateZ(16px);
+  border-radius: 3px;
+  backface-visibility: hidden;
+  filter: brightness(0.7);
+}
+
+/* ── PAINTING ── */
+.painting {
+  position: absolute;
+  left: 0;
+  top: 30%;
+  transform: perspective(900px) rotateY(45deg);
+  transform-origin: right bottom;
+  z-index: 9999;
+  filter: brightness(0.45);
+}
+
+.painting img {
+  width: 15dvh;
+  filter: drop-shadow(-5px 5px 2px #000000);
+}
+
+.painting::after {
+  content: "";
+  position: absolute;
+  top: 2%;
+  left: 5%;
+  width: 90%;
+  height: 93%;
+  background: linear-gradient(
+    to right,
+    rgba(106, 60, 60, 0.2) 0%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── PLANTS ── */
+.floor-plant {
+  display: none;
+  z-index: 9999999;
+  position: absolute;
+  width: 12%;
+  top: 62%;
+  left: -1%;
+  filter: brightness(0.2);
+  pointer-events: none;
+
+  img { width: 100%; }
+}
+
+.floor-plant::before {
+  content: "";
+  position: absolute;
+  width: 180%;
+  height: 95%;
+  top: 2%;
+  left: -7%;
+  background-image: url("assets/plant_shadow.webp");
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: -1;
+  opacity: 0.5;
+  filter: blur(5px);
+}
+
+.left-plant {
+  position: absolute;
+  width: 60dvh;
+  bottom: -48%;
+  left: -15%;
+  z-index: 999999;
+  filter: brightness(0.1) blur(10px);
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+
+  img { width: 100%; }
+}
+
+.right-plant {
+  position: absolute;
+  width: 60dvh;
+  bottom: -40%;
+  right: -10%;
+  z-index: 9999999999999;
+  filter: brightness(0.13) blur(10px);
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+
+  img { width: 100%; }
+}
+
+/* ── TABLE ── */
+.floor-table {
+  z-index: 999999;
+  position: absolute;
+  width: 9%;
+  top: 65%;
+  left: 6%;
+  filter: brightness(0.3);
+  pointer-events: none;
+
+  img { width: 100%; }
+}
+
+.floor-table::before {
+  content: "";
+  position: absolute;
+  width: 130%;
+  height: 130%;
+  top: -20%;
+  left: -25%;
+  background-image: url("assets/table-shadow.webp");
+  background-size: contain;
+  z-index: -1;
+  filter: blur(10px);
+  mix-blend-mode: darken;
+}
+
+/* ── CANDLE ── */
+.candle {
+  z-index: 99999999;
+  top: 54.5%;
+  left: 12.6%;
+  width: 1%;
+  margin: 30px auto 0 auto;
+  position: absolute;
+  height: 10%;
+  align-self: flex-end;
+  animation: blink 0.1s infinite;
+  transform: scale(0.2);
+}
+
+.wick {
+  position: absolute;
+  width: 6px;
+  height: 50px;
+  background: #23161a;
+  top: 110px;
+  left: 50%;
+  transform: translateX(-50%) skewX(2deg);
+  border-radius: 10%;
+  box-shadow: 0 0 2px 0px black;
+}
+
+.wick::before {
+  content: "";
+  position: absolute;
+  width: 0;
+  left: 50%;
+  height: 10px;
+  box-shadow:
+    0 -14px 10px 8px white,
+    0 -10px 10px 8px rgba(255, 215, 0, 0.7),
+    0 -3px 10px 8px rgba(255, 106, 0, 0.7),
+    0 6px 3px 4px black;
+}
+
+.wick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 0px;
+  height: 0px;
+  box-shadow:
+    0 5px 2px 3px gold,
+    0 20px 2px 14px gold,
+    0 -6px 4px 5px rgba(98, 33, 27, 0.8),
+    0 0px 1px 4px rgba(255, 106, 0, 0.7),
+    0 0px 3px 4px #ff6a00,
+    0 5px 3px 4px gold;
+}
+
+.flame {
+  width: 20px;
+  height: 150px;
+  margin: 0px auto;
+  position: relative;
+  animation:
+    move 3s infinite,
+    move-left 3s infinite;
+  transform-origin: 50% 90%;
+}
+
+.flame .top {
+  width: 20px;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: white;
+  border-top-left-radius: 500%;
+  border-bottom-left-radius: 50px;
+  border-top-right-radius: 500%;
+  border-bottom-right-radius: 50px;
+  transform: skewY(-10deg);
+  box-shadow:
+    0 0px 0px 3px white,
+    0 -20px 1px 4px white,
+    0 -25px 2px 3px gold,
+    0 -30px 5px 4px #ff6a00,
+    0 0px 150px 10px #ff6a00,
+    0 -10px 2px 4px white,
+    0 -5px 3px 3px white;
+  animation: flame-up 4s infinite;
+}
+
+.flame .shadows {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 60px;
+  border-radius: 50%;
+  box-shadow:
+    0 5px 20px 15px gold,
+    0 0px 100px 20px #ff6a00,
+    0 15px 50px 15px #ff6a00,
+    5px 30px 5px 13px #ff6a00,
+    5px 50px 5px 13px #ff6a00,
+    0 75px 50px 30px black;
+}
+
+.flame .bottom {
+  transform: scale(0.9);
+  position: absolute;
+  bottom: 6px;
+  left: 9px;
+  width: 1px;
+  height: 8px;
+  border-radius: 1%;
+  background: #2c2b39;
+  box-shadow:
+    0 6px 10px 12px rgba(60, 76, 125, 0.3),
+    0 0px 4px 8px #2c2b39,
+    0 -12px 10px 8px rgba(255, 106, 0, 0.5),
+    0 5px 7px 12px #2c2b39,
+    0 -3px 10px 12px #2c2b39,
+    5px -10px 10px 5px red,
+    0 -15px 10px 10px gold,
+    5px -25px 10px 5px gold,
+    0 2px 5px 10px #30537d,
+    0 -2px 2px 14px #76daff,
+    0 2px 10px 12px #76daff;
+}
+
+.wax {
+  position: relative;
+  top: 15px;
+  width: 100%;
+  height: 100%;
+  background: #ff9224;
+  background: linear-gradient(to bottom, #ff9224 0px, #ff9224 20px, #58523a 50px);
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+  box-shadow:
+    inset 0 7px 12px -2px #fbf348,
+    inset 0 9px 57px -3px rgba(255, 0, 0, 0.4),
+    inset 0 -5px 8px 2px black,
+    0 0 3px 0px #ff6a00;
+}
+
+@keyframes move {
+  0%   { transform: skewX(5deg) skewY(8deg); }
+  50%  { transform: skewX(-5deg) skewY(3deg); }
+  100% { transform: skewX(5deg) skewY(7deg); }
+}
+
+@keyframes move-left {
+  50% { transform: skewX(6deg); }
+}
+
+@keyframes flame-up {
+  50% {
+    box-shadow:
+      0 0px 0px 3px white,
+      0 -38px 1px 2px white,
+      0 -41px 2px 3px gold,
+      0 -50px 5px 4px #ff6a00,
+      0 0px 150px 10px #ff6a00,
+      0 -10px 2px 4px white,
+      0 -5px 3px 3px white;
+  }
+}
+
+@keyframes blink {
+  50% { opacity: 0.95; }
+}
+
+/* ── WINDOW ── */
+.right-wall-window-view {
+  width: 15dvw;
+  position: absolute;
+  right: 0;
+  top: 16%;
+  transform: perspective(900px) rotateY(-30deg);
+  transform-origin: right bottom;
+  z-index: 9999;
+  filter: brightness(0.25);
+
+  img { width: 200%; }
+}
+
+.right-wall-window-view::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 320px;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(
+    to left,
+    rgba(0, 0, 0, 0.603) 20%,
+    rgb(0, 0, 0) 100%
+  );
+  pointer-events: none;
+  z-index: -999999;
+}
+
+.window-shadow {
+  width: 20dvw;
+  position: absolute;
+  z-index: 9999;
+  bottom: 2.2%;
+  right: 10%;
+  mix-blend-mode: soft-light;
+  filter: blur(15px);
+  opacity: 1;
+  transform: perspective(1000px) skew(62deg) scaleY(0.4);
+  pointer-events: none;
+}
+
+.window-shadow img {
+  width: 100%;
+  height: auto;
+}
+
+/* ── WINDOW LIGHT SHAFT CONNECTOR ── */
+.connector-wrapper {
+  position: fixed;
+  inset: 0;
+  filter: blur(30px);
+  pointer-events: none !important;
+  z-index: 99999999;
+  mix-blend-mode: hard-light;
+  opacity: 0.6;
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.connector-shape {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none !important;
+}
+
+.connector-dust {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 99999999;
+  mix-blend-mode: screen;
+  overflow: hidden;
+  opacity: 0.6;
+  pointer-events: none !important;
+}
+
+#connector-dust-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+  pointer-events: none !important;
+}
+
+/* ── TROPHY ── */
+.trophy {
+  position: absolute;
+  left: 50%;
+  top: 16%;
+  transform: translate(-50%, -50%);
+  height: 16%;
+  width: auto;
+  z-index: 999999;
+  pointer-events: none;
+  filter: brightness(0.5);
+
+  img {
+    width: 100%;
+    filter: drop-shadow(4px 6px 8px rgba(0, 0, 0, 0.4));
+  }
+}
+
+.trophy-left {
+  position: absolute;
+  left: 34%;
+  top: 17%;
+  transform: translate(-50%, -50%);
+  height: 11%;
+  width: auto;
+  z-index: 999999;
+  pointer-events: none;
+  filter: brightness(0.9);
+
+  img {
+    width: 100%;
+    filter: drop-shadow(0px 0px 20px rgba(0, 0, 0, 1));
+  }
+}
+
+.trophy-right {
+  position: absolute;
+  left: 66%;
+  top: 17%;
+  transform: translate(-50%, -50%);
+  height: 11%;
+  width: auto;
+  z-index: 999999;
+  pointer-events: none;
+  filter: brightness(0.7);
+
+  img {
+    width: 100%;
+    filter: drop-shadow(4px 6px 20px rgba(0, 0, 0, 0.9));
+  }
+}
+
+/* ── DOOR LABEL ── */
+#door-label {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999999;
+  transform: translate(14px, -50%);
+  font-family: "hotel", sans-serif;
+  font-size: 1rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(215, 182, 99, 0.9);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  white-space: nowrap;
+  text-shadow: 0 0 8px rgba(215, 182, 99, 0.4);
+}
+
+/* ── CANDLE GLOW ── */
+#candle-glow {
+  position: absolute;
+  width: 20%;
+  height: 14%;
+  pointer-events: none;
+  z-index: 9999997;
+  left: 11.6%;
+  top: 60.5%;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) translateZ(0);
+  will-change: opacity;
+  backface-visibility: hidden;
+  background: radial-gradient(
+    circle,
+    rgba(255, 160, 40, 0.15) 0%,
+    rgba(255, 100, 0, 0.15) 65%,
+    rgba(180, 60, 0, 0.12) 80%,
+    transparent 85%
+  );
+  filter: blur(50px);
+}
+
+/* ============================================
+   ELEVATOR DOORS
+   ============================================ */
+#elevator-doors {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645; /* below nav (2147483646) so nav sits on top */
+  display: flex;
+  pointer-events: auto;
+  cursor: pointer !important;
+}
+
+#elevator-left,
+#elevator-right {
+  width: 50vw;
+  height: 100vh;
+  background-color: #0a0604;
+  position: relative;
+  transition: transform 2s cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: 1.3s;
+  will-change: transform;
+  overflow: hidden;
+}
+
+#elevator-left {
+  background-image: url(assets/left-elevator.webp);
+  background-size: cover;
+  background-position: top;
+}
+
+#elevator-right {
+  background-image: url(assets/right-elevator.webp);
+  background-size: cover;
+  background-position: top;
+}
+
+#elevator-doors.open #elevator-left  { transform: translateX(-100%); }
+#elevator-doors.open #elevator-right { transform: translateX(100%); }
+#elevator-doors.done                 { pointer-events: none; }
+
+/* ============================================
+   MOBILE BLOCK
+   ============================================ */
+#mobile-block {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* max — above everything including nav */
+  background: black;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 40px;
+  cursor: default !important; /* always show default cursor */
+}
+
+#mobile-block,
+#mobile-block * {
+  cursor: default !important;
+}
+
+#mobile-block p {
+  font-family: "hotel", sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(203, 162, 113, 0.85);
+  margin: 0;
+}
+
+#mobile-block .mobile-sub {
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: rgba(203, 162, 113, 0.35);
+}
+
+/* mobile / tablet */
+@media (max-width: 1200px) {
+  #mobile-block {
+    display: flex;
+  }
+}
+
+/* wrong aspect ratio on desktop — portrait or very wide/short */
+@media (max-aspect-ratio: 5/3) and (min-width: 1200px) {
+  #mobile-block {
+    display: flex;
+  }
+
+  #mobile-block .mobile-desktop-msg { display: none; }
+  #mobile-block .mobile-sub         { display: none; }
+  #mobile-block .mobile-resize-msg  { display: flex !important; }
+}
+
+/* too short / wide — vertical arrows */
+@media screen and (min-aspect-ratio: 253/131) {
+  #mobile-block                       { display: flex; }
+  .mobile-desktop-msg, .mobile-sub    { display: none; }
+  .mobile-resize-tall-msg             { display: flex !important; }
+}
+
+@keyframes resize-nudge {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(6px); }
+}
+
+@keyframes resize-nudge-v {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(6px); }
+}
+
+/* ============================================
+   SAFARI WARNING
+   ============================================ */
+#safari-warning {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647; /* max — above everything including nav */
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default !important; /* always show default cursor */
+}
+
+#safari-warning,
+#safari-warning * {
+  cursor: default !important;
+}
+
+#safari-warning button,
+#safari-continue {
+  cursor: pointer !important;
+}
+
+#safari-warning-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 48px 56px;
+  background: #0e0b07;
+  border: 1px solid rgba(203, 162, 113, 0.2);
+  text-align: center;
+  max-width: 420px;
+}
+
+.safari-eyebrow {
+  font-family: 'hotel', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 6px;
+  color: rgba(203, 162, 113, 0.4);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.safari-msg {
+  font-family: 'hotel', sans-serif;
+  font-size: 0.95rem;
+  letter-spacing: 2px;
+  color: rgba(203, 162, 113, 0.8);
+  text-transform: uppercase;
+  line-height: 1.7;
+  margin: 0;
+}
+
+#safari-continue {
+  margin-top: 8px;
+  font-family: 'hotel', sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 5px;
+  color: rgba(203, 162, 113, 0.6);
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid rgba(203, 162, 113, 0.25);
+  padding: 10px 28px;
+  cursor: pointer !important;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+#safari-continue:hover {
+  border-color: rgba(203, 162, 113, 0.6);
+  color: rgba(203, 162, 113, 1);
+}
+
+/* ============================================
+   LOADING OVERLAY
+   ============================================ */
+#loading-overlay {
+  position: fixed;
+  width: 100dvw;
+  height: 100dvh;
+  z-index: 2147483647; /* max — above everything including nav */
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: default !important; /* always show default cursor */
+}
+
+#loading-overlay,
+#loading-overlay * {
+  cursor: default !important;
+}
+
+#loading-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#loading-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.loading-title {
+  font-family: "hotel", sans-serif;
+  font-size: 1.8rem;
+  letter-spacing: 10px;
+  text-transform: uppercase;
+  color: rgba(203, 162, 113, 0.7);
+  margin: 0;
+  animation: elevator-pulse 2.4s ease-in-out infinite;
+}
+
+.loading-bar-track {
+  width: 200px;
+  height: 1px;
+  background: rgba(203, 162, 113, 0.15);
+}
+
+.loading-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(
+    to right,
+    rgba(203, 162, 113, 0.3),
+    rgba(203, 162, 113, 0.8),
+    rgba(203, 162, 113, 0.3)
+  );
+  transition: width 0.3s ease;
+}
+
+.connector-wrapper,
+.connector-wrapper *,
+.connector-dust,
+.connector-dust *,
+#connector-dust-canvas {
+  pointer-events: none !important;
+  user-select: none !important;
+}

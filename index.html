@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Midnight Feather Hotel</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <link
+      rel="icon"
+      type="image/png"
+      href="assets/favicon-96x96.png"
+      sizes="96x96"
+    />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <link rel="shortcut icon" href="assets/favicon.ico" />
+
+    <!-- PRELOADS -->
+    <link
+      rel="preload"
+      href="assets/AtlanticCruise.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/AtlanticCruise.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <link rel="preload" href="assets/painting.webp" as="image" />
+    <link rel="preload" href="assets/plant.webp" as="image" />
+    <link rel="preload" href="assets/table.webp" as="image" />
+    <link rel="preload" href="assets/trophy.webp" as="image" />
+    <link rel="preload" href="assets/wall-deco-top.webp" as="image" />
+    <link rel="preload" href="assets/wall-winow-deco.webp" as="image" />
+    <link rel="preload" href="assets/left-wall-deco.webp" as="image" />
+    <link rel="preload" href="assets/window_shadow.webp" as="image" />
+    <link rel="preload" href="assets/royal_carpet.webp" as="image" />
+  </head>
+  <body>
+    <!-- LOADING OVERLAY -->
+    <div id="loading-overlay">
+      <div id="loading-inner">
+        <p class="loading-title">The Midnight Feather</p>
+        <div class="loading-bar-track">
+          <div class="loading-bar-fill" id="loading-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAFARI/FIREFOX WARNING MODAL -->
+    <div id="safari-warning" style="display: none">
+      <div id="safari-warning-box">
+        <p class="safari-eyebrow">Browser Notice</p>
+        <p class="safari-msg">
+          It looks like this website isn’t fully supported on your current
+          browser
+          <br /><br />
+          For the best experience, use Chrome.
+        </p>
+        <button id="safari-continue">Continue Anyway</button>
+      </div>
+    </div>
+
+    <div id="mobile-block">
+      <!--mobile/tablet -->
+      <p class="mobile-desktop-msg">Please open this website on a desktop.</p>
+      <p class="mobile-sub">Works best in Chrome · 1920×1080</p>
+
+      <!-- wrong aspect ratio (too narrow — horizontal arrows) -->
+      <p
+        class="mobile-resize-msg"
+        style="
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+        "
+      >
+        <span
+          style="
+            font-family: &quot;hotel&quot;, sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            color: rgba(203, 162, 113, 0.85);
+            text-transform: uppercase;
+          "
+          >Please resize</span
+        >
+        <span
+          style="
+            font-family: &quot;hotel&quot;, sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 5px;
+            color: rgba(203, 162, 113, 0.35);
+            text-transform: uppercase;
+          "
+          >your browser window</span
+        >
+        <span
+          style="
+            font-size: 2rem;
+            animation: resize-nudge 1.8s ease-in-out infinite;
+            display: block;
+            color: rgba(203, 162, 113, 0.5);
+          "
+          >↔</span
+        >
+      </p>
+
+      <!-- when window is too short (vertical arrows) -->
+      <p
+        class="mobile-resize-tall-msg"
+        style="
+          display: none;
+          flex-direction: column;
+          align-items: center;
+          gap: 20px;
+        "
+      >
+        <span
+          style="
+            font-family: &quot;hotel&quot;, sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+            color: rgba(203, 162, 113, 0.85);
+            text-transform: uppercase;
+          "
+          >Please resize</span
+        >
+        <span
+          style="
+            font-family: &quot;hotel&quot;, sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 5px;
+            color: rgba(203, 162, 113, 0.35);
+            text-transform: uppercase;
+          "
+          >your browser window</span
+        >
+        <span
+          style="
+            font-size: 2rem;
+            animation: resize-nudge-v 1.8s ease-in-out infinite;
+            display: block;
+            color: rgba(203, 162, 113, 0.5);
+          "
+          >↕</span
+        >
+      </p>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav top-nav">
+      <button id="btn-sound">SOUND ON</button>
+      <h1>⟣ The midnight feather hotel ⟢</h1>
+      <button id="btn-reserve">RESERVE ROOM</button>
+    </div>
+    <div class="nav bottom-nav">
+      <h1>
+        established thousand years ago | rent flying carpets | owl letter
+        services | daily newspaper &amp; more at the midnight feather
+      </h1>
+    </div>
+
+    <!-- ELEVATOR DOORS -->
+    <div id="elevator-doors">
+      <div id="elevator-left">
+        <div class="elevator-trim top"></div>
+        <div class="elevator-trim bottom"></div>
+        <div id="elevator-prompt">
+          <div class="elevator-prompt-ring"></div>
+          <span class="elevator-prompt-text">Enter</span>
+        </div>
+      </div>
+      <div id="elevator-right">
+        <div class="elevator-trim top"></div>
+        <div class="elevator-trim bottom"></div>
+        <div class="elevator-floor"></div>
+      </div>
+    </div>
+
+    <!-- RESERVE OVERLAY -->
+    <div id="reserve-overlay"></div>
+    <div id="reserve-panel">
+      <span class="reserve-eyebrow"
+        >The Midnight Feather</span
+      >
+      <span class="reserve-title">Reserve a Room</span>
+      <div class="reserve-fields">
+        <div class="reserve-row">
+          <div class="reserve-field">
+            <label>Room Type</label>
+            <select>
+              <option value="">Select room</option>
+              <option>The Velvet Suite</option>
+              <option>The Ember Room</option>
+              <option>The Feather Loft</option>
+              <option>The Midnight Penthouse</option>
+            </select>
+          </div>
+          <div class="reserve-field">
+            <label>Guests</label>
+            <select>
+              <option>1 Guest</option>
+              <option>2 Guests</option>
+              <option>3 Guests</option>
+              <option>4 Guests</option>
+            </select>
+          </div>
+        </div>
+        <div class="reserve-row">
+          <div class="reserve-field">
+            <label>Arrival</label>
+            <input type="date" />
+          </div>
+          <div class="reserve-field">
+            <label>Departure</label>
+            <input type="date" />
+          </div>
+        </div>
+        <div class="reserve-divider"></div>
+        <div class="reserve-field">
+          <label>Full Name</label>
+          <input type="text" placeholder="Your name" />
+        </div>
+        <button class="reserve-submit">Request Reservation</button>
+      </div>
+    </div>
+
+    <!-- ZOOM ROOT — everything inside here scales together on door open/close -->
+    <div id="zoom-root">
+      <div id="door-label">click to open</div>
+
+      <!-- MOUSE LIGHT LAYERS -->
+      <div class="ceiling-light"></div>
+      <div class="light-overlay"></div>
+      <div class="warm-glow"></div>
+      <div class="light-ambient"></div>
+
+      <div class="room-wrapper">
+        <div class="painting"><img src="assets/painting.webp" alt="" /></div>
+        <div class="floor-plant"><img src="assets/plant.webp" alt="" /></div>
+
+        <div class="candle">
+          <div class="flame">
+            <div class="shadows"></div>
+            <div class="top"></div>
+            <div class="middle"></div>
+            <div class="bottom"></div>
+          </div>
+          <div class="wick"></div>
+          <div class="wax"></div>
+        </div>
+
+        <div id="candle-glow"></div>
+
+        <div class="floor-table"><img src="assets/table.webp" alt="" /></div>
+        <div class="left-plant">
+          <img src="assets/plant.webp" alt="" />
+        </div>
+        <div class="right-plant">
+          <img src="assets/plant.webp" alt="" />
+        </div>
+        <div class="back-wall">
+          <img class="trophy" src="assets/trophy.webp" alt="" />
+          <img
+            class="trophy-left"
+            src="assets/small-round-painting.webp"
+            alt=""
+          />
+          <img class="trophy-right" src="assets/small-painting.webp" alt="" />
+
+          <div class="doors-container">
+            <!-- DOOR 1 -->
+            <div class="scene">
+              <div class="frame-container">
+                <div class="room-background darker-room">
+                  <div class="room-text">
+                    <h1>The Velvet Suite:</h1>
+                    <span
+                      >Sleep in beds where soft spells play, Velvet whispers
+                      guides your way.</span
+                    >
+                  </div>
+                </div>
+                <div class="frame frame-top"></div>
+                <div class="frame frame-left"></div>
+                <div class="frame frame-right"></div>
+                <div class="frame frame-bottom"></div>
+                <div class="frame-depth frame-depth-top"></div>
+                <div class="frame-depth frame-depth-left"></div>
+                <div class="frame-depth frame-depth-right"></div>
+                <div class="frame-depth frame-depth-bottom"></div>
+                <div class="door">
+                  <div class="face front door-1-front">
+                    <div class="wood-grain"></div>
+                  </div>
+                  <div class="face back"></div>
+                  <div class="face right"></div>
+                  <div class="face left"></div>
+                  <div class="face bottom"></div>
+                  <div class="handle"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DOOR 2 -->
+            <div class="scene">
+              <div class="frame-container">
+                <div class="room-background">
+                  <div class="room-text">
+                    <h1>The Ember Room:</h1>
+                    <span
+                      >Glowing bed in embered light, with dancing fairies
+                      through the night.</span
+                    >
+                  </div>
+                </div>
+                <div class="frame frame-top"></div>
+                <div class="frame frame-left"></div>
+                <div class="frame frame-right"></div>
+                <div class="frame frame-bottom"></div>
+                <div class="frame-depth frame-depth-top"></div>
+                <div class="frame-depth frame-depth-left"></div>
+                <div class="frame-depth frame-depth-right"></div>
+                <div class="frame-depth frame-depth-bottom"></div>
+                <div class="door">
+                  <div class="face front door-2-front">
+                    <div class="wood-grain"></div>
+                  </div>
+                  <div class="face back"></div>
+                  <div class="face right"></div>
+                  <div class="face left"></div>
+                  <div class="face bottom"></div>
+                  <div class="handle"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DOOR 3 -->
+            <div class="scene">
+              <div class="frame-container">
+                <div class="room-background">
+                  <div class="room-text">
+                    <h1>The Feather Loft:</h1>
+                    <span
+                      >Feathered clouds that float and sway, Stars and moonbeams
+                      all your stay.</span
+                    >
+                  </div>
+                </div>
+                <div class="frame frame-top"></div>
+                <div class="frame frame-left"></div>
+                <div class="frame frame-right"></div>
+                <div class="frame frame-bottom"></div>
+                <div class="frame-depth frame-depth-top"></div>
+                <div class="frame-depth frame-depth-left"></div>
+                <div class="frame-depth frame-depth-right"></div>
+                <div class="frame-depth frame-depth-bottom"></div>
+                <div class="door">
+                  <div class="face front door-2-front">
+                    <div class="wood-grain"></div>
+                  </div>
+                  <div class="face back"></div>
+                  <div class="face right"></div>
+                  <div class="face left"></div>
+                  <div class="face bottom"></div>
+                  <div class="handle"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DOOR 4 -->
+            <div class="scene">
+              <div class="frame-container">
+                <div class="room-background darker-room">
+                  <div class="room-text">
+                    <h1>The Sanctuary:</h1>
+                    <span
+                      >Rest in stillness under sky, where ancient stars are
+                      floating high.</span
+                    >
+                  </div>
+                </div>
+                <div class="frame frame-top"></div>
+                <div class="frame frame-left"></div>
+                <div class="frame frame-right"></div>
+                <div class="frame frame-bottom"></div>
+                <div class="frame-depth frame-depth-top"></div>
+                <div class="frame-depth frame-depth-left"></div>
+                <div class="frame-depth frame-depth-right"></div>
+                <div class="frame-depth frame-depth-bottom"></div>
+                <div class="door">
+                  <div class="face front door-4-front">
+                    <div class="wood-grain"></div>
+                  </div>
+                  <div class="face back"></div>
+                  <div class="face right"></div>
+                  <div class="face left"></div>
+                  <div class="face bottom"></div>
+                  <div class="handle"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <img
+          class="left-wall-deco-top"
+          src="assets/wall-deco-top.webp"
+          alt=""
+        />
+        <img
+          class="right-wall-deco-top"
+          src="assets/wall-winow-deco.webp"
+          alt=""
+        />
+        <img class="left-wall-deco" src="assets/left-wall-deco.webp" alt="" />
+
+        <div class="right-wall-window-view">
+          <img src="assets/window.gif" alt="" />
+        </div>
+        <div class="ceiling"></div>
+        <div class="wall-left"></div>
+        <div class="wall-right"></div>
+
+        <div class="window-shadow">
+          <img src="assets/window_shadow.webp" alt="" />
+        </div>
+
+        <!-- Window light shaft connector -->
+        <div class="connector-wrapper">
+          <div class="connector-shape"></div>
+        </div>
+        <div class="connector-dust">
+          <canvas id="connector-dust-canvas"></canvas>
+        </div>
+
+        <div class="carpet"><img src="assets/royal_carpet.webp" alt="" /></div>
+        <div class="floor">
+          <div class="floor-texture"></div>
+        </div>
+      </div>
+
+      <!-- CURSOR ORB -->
+      <div id="cursor-orb"></div>
+    </div>
+    <!-- end #zoom-root -->
+
+    <!-- AUDIO -->
+    <audio id="bg-audio" src="assets/sound.mp3" loop></audio>
+    <audio id="sfx-door-open" src="assets/dooropen.mp3" preload="auto"></audio>
+    <audio
+      id="sfx-door-close"
+      src="assets/doorclose.mp3"
+      preload="auto"
+    ></audio>
+    <audio id="sfx-button" src="assets/button.mp3" preload="auto"></audio>
+    <audio id="sfx-letter" src="assets/letter.mp3" preload="auto"></audio>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>
